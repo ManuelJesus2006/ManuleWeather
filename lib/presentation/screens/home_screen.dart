@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:manule_weather/presentation/screens/ai_screen.dart';
 import 'package:manule_weather/presentation/widgets/fase_lunar_widget.dart';
 import 'package:manule_weather/presentation/widgets/moonrise_moonset_widget.dart';
 import 'package:manule_weather/presentation/widgets/sunrise_sunset_widget.dart';
@@ -46,10 +47,12 @@ class HomeScreen extends StatelessWidget {
               configProvider,
               navigationProvider,
             ),
+            AIScreen(),
           ],
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: navigationProvider.indiceActual,
         onTap: (index) {
           navigationProvider.cambiarIndice(index);
@@ -66,6 +69,10 @@ class HomeScreen extends StatelessWidget {
           BottomNavigationBarItem(
             icon: Icon(Icons.timer),
             label: Utils.stringHourly(configProvider.idiomaActual),
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.auto_awesome),
+            label: Utils.stringAIScreenAppBar(configProvider.idiomaActual),
           ),
         ],
       ),
@@ -761,10 +768,14 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 10),
+                  // Altura adaptable con límites para que no se desborde en pantallas pequeñas ni sea enorme en grandes
                   SizedBox(
-                    height: 140,
+                    height: (screenWidth * 0.35).clamp(136.0, 165.0),
                     child: ListView.separated(
-                      separatorBuilder: (context, index) => SizedBox(width: 10),
+                      // Margen lateral para que la primera y última tarjeta no toquen el borde
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 10),
                       scrollDirection: Axis.horizontal,
                       itemCount: weatherProvider.tiempoDias!.time.length,
                       itemBuilder: (context, index) {
@@ -776,12 +787,21 @@ class HomeScreen extends StatelessWidget {
                             weatherProvider.tiempoDias!.temperature2MMin[index];
                         IconData icono =
                             weatherProvider.tiempoDias!.iconosGenerales[index];
+                        // Ancho fijo proporcional al dispositivo (mínimo 120, máximo 155) para evitar tarjetas estrechas o desiguales
+                        final cardWidth = (screenWidth * 0.32).clamp(
+                          120.0,
+                          155.0,
+                        );
                         return GestureDetector(
                           onTap: () {
                             navigationProvider.cambiarIndiceTiempoDias(index);
                           },
                           child: Container(
-                            padding: EdgeInsets.all(13),
+                            width: cardWidth,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(18),
                               color:
@@ -795,35 +815,92 @@ class HomeScreen extends StatelessWidget {
                                   : Colors.grey[100],
                             ),
                             child: Column(
+                              // Reparte verticalmente día, fecha y bloque de temperaturas/icono
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  '${Utils.obtenerDiaSemana(fecha.weekday, configProvider.idiomaActual).toUpperCase().substring(0, 3)}',
-                                  style: TextStyle(fontSize: 16),
+                                // FittedBox escala el texto hacia abajo si la fuente del sistema es grande
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    Utils.obtenerDiaSemana(
+                                      fecha.weekday,
+                                      configProvider.idiomaActual,
+                                    ).toUpperCase().substring(0, 3),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          (navigationProvider
+                                                        .indiceTiempoDiasActual !=
+                                                    index && configProvider.isDarkTheme)
+                                          ? Colors.white
+                                          : Colors.black,
+                                    ),
+                                  ),
                                 ),
-                                Text(
-                                  '${fecha.day} ${Utils.stringOf(configProvider.idiomaActual)} ${Utils.obtenerMes(fecha.month, configProvider.idiomaActual)}',
-                                  style: TextStyle(fontSize: 18),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    '${fecha.day} ${Utils.stringOf(configProvider.idiomaActual)} ${Utils.obtenerMes(fecha.month, configProvider.idiomaActual)}',
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color:
+                                          (navigationProvider
+                                                        .indiceTiempoDiasActual !=
+                                                    index && configProvider.isDarkTheme)
+                                          ? Colors.white
+                                          : Colors.black,
+                                    ),
+                                  ),
                                 ),
+                                // Con width definido en el Container, spaceBetween separa bien temperaturas e icono
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           '${tempMax.round()}ºC',
                                           style: TextStyle(
-                                            fontSize: 18,
+                                            fontSize: 17,
                                             fontWeight: FontWeight.bold,
+                                            color:
+                                                (navigationProvider
+                                                        .indiceTiempoDiasActual !=
+                                                    index && configProvider.isDarkTheme)
+                                                ? Colors.white
+                                                : Colors.black,
                                           ),
                                         ),
                                         Text(
                                           '${tempMin.round()}ºC',
-                                          style: TextStyle(fontSize: 18),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color:
+                                                (navigationProvider
+                                                        .indiceTiempoDiasActual !=
+                                                    index && configProvider.isDarkTheme)
+                                                ? Colors.white
+                                                : Colors.black,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                    Icon(icono, size: 30),
+                                    Icon(
+                                      icono,
+                                      size: 28,
+                                      color:
+                                          (navigationProvider
+                                                        .indiceTiempoDiasActual !=
+                                                    index && configProvider.isDarkTheme)
+                                          ? Colors.white
+                                          : Colors.black,
+                                    ),
                                   ],
                                 ),
                               ],

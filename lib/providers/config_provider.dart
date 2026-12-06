@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:manule_weather/models/chat_message.dart';
 import 'package:manule_weather/models/localizacion_model.dart';
 import 'package:manule_weather/services/notification_service.dart';
 import 'package:manule_weather/utils/Utils.dart';
@@ -35,6 +36,7 @@ class ConfigProvider with ChangeNotifier {
   ];
   bool isDarkTheme = false;
   List<Localizacion> historialBusqueda = [];
+  List<ChatMessage> historialIA = [];
   bool isNotificationsActive = false;
   bool? isUbiActive = null;
   String defaultUbiID = "";

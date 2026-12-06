@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:fl_chart/src/chart/base/axis_chart/axis_chart_data.dart';
@@ -12,6 +13,7 @@ import 'package:manule_weather/presentation/widgets/card_alert_widget.dart';
 import 'package:manule_weather/presentation/widgets/card_homewidget_alert_widget.dart';
 import 'package:manule_weather/providers/weather_provider.dart';
 import 'package:manule_weather/services/notification_service.dart';
+import 'package:manule_weather/utils/aiCities.dart';
 
 class Utils {
   static String formatearHora(DateTime fecha) {
@@ -6629,5 +6631,116 @@ static String stringChoose(String idioma) {
   if (idioma == 'ko') return '기본 위치';
   if (idioma == 'ja') return 'デフォルトの場所';
   return 'Default location';
+}
+
+  static String stringAIScreenAppBar(String idioma) {
+  if (idioma == 'es' || idioma == 'fr' || idioma == 'it' || idioma == 'pt' || idioma == 'ca') {
+    return "Sunny IA";
+  }
+  return "Sunny AI";
+}
+
+  static String stringMiddleTittleAIScreen(String idioma) {
+  if (idioma == 'es') return 'Pregunta por el tiempo en tu ubicación o en cualquier ciudad del mundo.';
+  if (idioma == 'fr') return "Demandez la météo de votre position ou de n'importe quelle ville du monde.";
+  if (idioma == 'it') return 'Chiedi il meteo nella tua posizione o in qualsiasi città del mondo.';
+  if (idioma == 'de') return 'Frage nach dem Wetter an deinem Standort oder in einer beliebigen Stadt der Welt.';
+  if (idioma == 'ru') return 'Спросите о погоде в вашем местоположении или в любом городе мира.';
+  if (idioma == 'pt') return 'Pergunte sobre o tempo na sua localização ou em qualquer cidade do mundo.';
+  if (idioma == 'ca') return 'Pregunta pel temps a la teva ubicació o a qualsevol ciutat del món.';
+  if (idioma == 'he') return 'שאל על מזג האוויר במיקום שלך או בכל עיר בעולם.';
+  if (idioma == 'uk') return 'Запитайте про погоду у вашому місці або в будь-якому місті світу.';
+  if (idioma == 'ar') return 'اسأل عن الطقس في موقعك أو في أي مدينة في العالم.';
+  if (idioma == 'zh') return '询问您所在位置或世界上任何城市的天气。';
+  if (idioma == 'ko') return '현재 위치나 전 세계 어느 도시의 날씨든 물어보세요.';
+  if (idioma == 'ja') return '現在地や世界中の都市の天気について質問してください。';
+  return 'Ask about the weather in your location or in any city in the world.';
+}
+
+static String stringAISuggestion1(String idioma, String ciudadActual) {
+  if (idioma == 'es') return '¿Qué tiempo hará mañana en $ciudadActual?';
+  if (idioma == 'fr') return 'Quel temps fera-t-il demain à $ciudadActual ?';
+  if (idioma == 'it') return 'Che tempo farà domani a $ciudadActual?';
+  if (idioma == 'de') return 'Wie wird das Wetter morgen in $ciudadActual?';
+  if (idioma == 'ru') return 'Какая погода будет завтра в $ciudadActual?';
+  if (idioma == 'pt') return 'Como estará o tempo amanhã em $ciudadActual?';
+  if (idioma == 'ca') return 'Quin temps farà demà a $ciudadActual?';
+  if (idioma == 'he') return 'מה יהיה מזג האוויר מחר ב$ciudadActual?';
+  if (idioma == 'uk') return 'Яка погода буде завтра в $ciudadActual?';
+  if (idioma == 'ar') return 'كيف سيكون الطقس غدًا في $ciudadActual؟';
+  if (idioma == 'zh') return '$ciudadActual明天天气怎么样？';
+  if (idioma == 'ko') return '내일 $ciudadActual 날씨는 어떨까요?';
+  if (idioma == 'ja') return '$ciudadActualの明日の天気はどうなりますか？';
+  return 'What will the weather be like tomorrow in $ciudadActual?';
+}
+
+static String stringAISuggestion2(String idioma) {
+  if (idioma == 'es') return '¿Necesito paraguas hoy?';
+  if (idioma == 'fr') return "Ai-je besoin d'un parapluie aujourd'hui ?";
+  if (idioma == 'it') return "Ho bisogno dell'ombrello oggi?";
+  if (idioma == 'de') return 'Brauche ich heute einen Regenschirm?';
+  if (idioma == 'ru') return 'Мне понадобится зонт сегодня?';
+  if (idioma == 'pt') return 'Preciso de guarda-chuva hoje?';
+  if (idioma == 'ca') return 'Necessito paraigua avui?';
+  if (idioma == 'he') return 'האם אני צריך מטרייה היום?';
+  if (idioma == 'uk') return 'Чи потрібна мені парасолька сьогодні?';
+  if (idioma == 'ar') return 'هل أحتاج إلى مظلة اليوم؟';
+  if (idioma == 'zh') return '今天我需要带伞吗？';
+  if (idioma == 'ko') return '오늘 우산이 필요할까요?';
+  if (idioma == 'ja') return '今日は傘が必要ですか？';
+  return 'Do I need an umbrella today?';
+}
+
+static String stringAISuggestion3(String idioma) {
+  final city = AICities.getRandomCity(idioma);
+
+  if (idioma == 'es') return 'Dime el tiempo para mañana en $city';
+  if (idioma == 'fr') return 'Dis-moi la météo pour demain à $city';
+  if (idioma == 'it') return 'Dimmi il meteo per domani a $city';
+  if (idioma == 'de') return 'Sag mir das Wetter für morgen in $city';
+  if (idioma == 'ru') return 'Скажи мне погоду на завтра в $city';
+  if (idioma == 'pt') return 'Diz-me o tempo para amanhã em $city';
+  if (idioma == 'ca') return 'Digues-me el temps per a demà a $city';
+  if (idioma == 'he') return 'תגיד לי מה מזג האוויר למחר ב$city';
+  if (idioma == 'uk') return 'Скажи мені погоду на завтра $city';
+  if (idioma == 'ar') return 'أخبرني عن حالة الطقس غدًا في $city';
+  if (idioma == 'zh') return '告诉我$city明天的天气';
+  if (idioma == 'ko') return '내일 $city 날씨 알려줘';
+  if (idioma == 'ja') return '明日の$cityの天気を教えて';
+  return 'Tell me the weather for tomorrow in $city';
+}
+
+  static String stringHintTextAIScreen(String idioma) {
+  if (idioma == 'es') return 'Pregunta sobre el tiempo...';
+  if (idioma == 'fr') return 'Posez une question sur la météo...';
+  if (idioma == 'it') return 'Chiedi informazioni sul meteo...';
+  if (idioma == 'de') return 'Frag nach dem Wetter...';
+  if (idioma == 'ru') return 'Спросите о погоде...';
+  if (idioma == 'pt') return 'Pergunte sobre o tempo...';
+  if (idioma == 'ca') return 'Pregunta sobre el temps...';
+  if (idioma == 'he') return 'שאל על מזג האוויר...';
+  if (idioma == 'uk') return 'Запитайте про погоду...';
+  if (idioma == 'ar') return 'اسأل عن الطقس...';
+  if (idioma == 'zh') return '询问天气...';
+  if (idioma == 'ko') return '날씨에 대해 물어보세요...';
+  if (idioma == 'ja') return '天気について質問する...';
+  return 'Ask about the weather...';
+}
+
+  static String stringErrorAIServerDown(String idiomaActual) {
+  if (idiomaActual == 'es') return 'El asistente de IA no está disponible en este momento. Inténtalo de nuevo más tarde.';
+  if (idiomaActual == 'fr') return "L'assistant IA n'est pas disponible pour le moment. Réessayez plus tard.";
+  if (idiomaActual == 'it') return "L'assistente IA non è disponibile al momento. Riprova più tardi.";
+  if (idiomaActual == 'de') return 'Der KI-Assistent ist derzeit nicht verfügbar. Bitte versuche es später erneut.';
+  if (idiomaActual == 'ru') return 'ИИ-помощник сейчас недоступен. Пожалуйста, попробуйте позже.';
+  if (idiomaActual == 'pt') return 'O assistente de IA não está disponível no momento. Tente novamente mais tarde.';
+  if (idiomaActual == 'ca') return "L'assistent d'IA no està disponible en aquest moment. Torna-ho a provar més tard.";
+  if (idiomaActual == 'he') return 'עוזר ה-AI אינו זמין כרגע. נסה שוב מאוחר יותר.';
+  if (idiomaActual == 'uk') return 'ШІ-помічник зараз недоступний. Спробуйте пізніше.';
+  if (idiomaActual == 'ar') return 'مساعد الذكاء الاصطناعي غير متوفر حاليًا. يرجى المحاولة مرة أخرى لاحقًا.';
+  if (idiomaActual == 'zh') return 'AI 助手当前不可用，请稍后再试。';
+  if (idiomaActual == 'ko') return '현재 AI 어시스턴트를 사용할 수 없습니다. 나중에 다시 시도해 주세요.';
+  if (idiomaActual == 'ja') return '現在AIアシスタントを利用できません。後でもう一度お試しください。';
+  return 'The AI assistant is currently unavailable. Please try again later.';
 }
 }
