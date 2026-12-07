@@ -23,52 +23,54 @@ class Utils {
   }
 
   static Widget getFlagEmoji(String idioma, {double size = 26}) {
-  if (idioma == 'ca') {
+    if (idioma == 'ca') {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Image.asset(
+              'assets/images/cataloniaFlag.png',
+              width: size * 0.9,
+              height:
+                  size *
+                  0.68, // Proporción rectangular como los emojis de bandera
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final String emoji = switch (idioma) {
+      'es' => '🇪🇸',
+      'en' => '🇬🇧',
+      'fr' => '🇫🇷',
+      'de' => '🇩🇪',
+      'it' => '🇮🇹',
+      'pt' => '🇵🇹',
+      'uk' => '🇺🇦',
+      'ru' => '🇷🇺',
+      'he' => '🇮🇱',
+      'ar' => '🇸🇦',
+      'zh' => '🇨🇳',
+      'ko' => '🇰🇷',
+      'ja' => '🇯🇵',
+      _ => '🌐',
+    };
+
     return SizedBox(
       width: size,
       height: size,
       child: Center(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(3),
-          child: Image.asset(
-            'assets/images/cataloniaFlag.png',
-            width: size * 0.9,
-            height: size * 0.68, // Proporción rectangular como los emojis de bandera
-            fit: BoxFit.cover,
-          ),
+        child: Text(
+          emoji,
+          style: TextStyle(fontSize: size * 0.85, height: 1.0),
         ),
       ),
     );
   }
-
-  final String emoji = switch (idioma) {
-    'es' => '🇪🇸',
-    'en' => '🇬🇧',
-    'fr' => '🇫🇷',
-    'de' => '🇩🇪',
-    'it' => '🇮🇹',
-    'pt' => '🇵🇹',
-    'uk' => '🇺🇦',
-    'ru' => '🇷🇺',
-    'he' => '🇮🇱',
-    'ar' => '🇸🇦',
-    'zh' => '🇨🇳',
-    'ko' => '🇰🇷',
-    'ja' => '🇯🇵',
-    _ => '🌐',
-  };
-
-  return SizedBox(
-    width: size,
-    height: size,
-    child: Center(
-      child: Text(
-        emoji,
-        style: TextStyle(fontSize: size * 0.85, height: 1.0),
-      ),
-    ),
-  );
-}
 
   static obtenerSimbolo(int weatherCode, bool isTiempoHora, bool isDeDia) {
     IconData iconData;
@@ -4154,21 +4156,23 @@ class Utils {
   }
 
   static String stringCheckingLocation(String idioma) {
-  if (idioma == 'es') return 'Comprobando ubicación y permisos...';
-  if (idioma == 'fr') return 'Vérification de l\'emplacement et des autorisations...';
-  if (idioma == 'it') return 'Controllo della posizione e dei permessi...';
-  if (idioma == 'de') return 'Standort und Berechtigungen werden überprüft...';
-  if (idioma == 'ru') return 'Проверка местоположения и разрешений...';
-  if (idioma == 'pt') return 'Verificando localização e permissões...';
-  if (idioma == 'ca') return 'Comprovant la ubicació i els permisos...';
-  if (idioma == 'he') return 'בודק מיקום והרשאות...';
-  if (idioma == 'uk') return 'Перевірка місцезнаходження та дозволів...';
-  if (idioma == 'ar') return 'جاري التحقق من الموقع والأذونات...';
-  if (idioma == 'zh') return '正在检查位置和权限...';
-  if (idioma == 'ko') return '위치 및 권한 확인 중...';
-  if (idioma == 'ja') return '位置情報と権限を確認中...';
-  return 'Checking location and permissions...';
-}
+    if (idioma == 'es') return 'Comprobando ubicación y permisos...';
+    if (idioma == 'fr')
+      return 'Vérification de l\'emplacement et des autorisations...';
+    if (idioma == 'it') return 'Controllo della posizione e dei permessi...';
+    if (idioma == 'de')
+      return 'Standort und Berechtigungen werden überprüft...';
+    if (idioma == 'ru') return 'Проверка местоположения и разрешений...';
+    if (idioma == 'pt') return 'Verificando localização e permissões...';
+    if (idioma == 'ca') return 'Comprovant la ubicació i els permisos...';
+    if (idioma == 'he') return 'בודק מיקום והרשאות...';
+    if (idioma == 'uk') return 'Перевірка місцезнаходження та дозволів...';
+    if (idioma == 'ar') return 'جاري التحقق من الموقع والأذونات...';
+    if (idioma == 'zh') return '正在检查位置和权限...';
+    if (idioma == 'ko') return '위치 및 권한 확인 중...';
+    if (idioma == 'ja') return '位置情報と権限を確認中...';
+    return 'Checking location and permissions...';
+  }
 
   static String stringGettingData(String idioma) {
     if (idioma == 'es') return 'Obteniendo datos...';
@@ -6498,249 +6502,363 @@ class Utils {
   }
 
   static String stringTituloPermisoDialogLocation(String idioma) {
-  if (idioma == 'es') return 'Permiso de ubicación denegado';
-  if (idioma == 'fr') return 'Autorisation de localisation refusée';
-  if (idioma == 'it') return 'Autorizzazione alla posizione negata';
-  if (idioma == 'de') return 'Standortberechtigung verweigert';
-  if (idioma == 'ru') return 'Доступ к геолокации запрещён';
-  if (idioma == 'pt') return 'Permissão de localização negada';
-  if (idioma == 'ca') return 'Permís d\'ubicació denegat';
-  if (idioma == 'he') return 'הרשאת מיקום נדחתה';
-  if (idioma == 'uk') return 'Дозвіл на геолокацію відхилено';
-  if (idioma == 'ar') return 'تم رفض إذن الموقع';
-  if (idioma == 'zh') return '位置权限被拒绝';
-  if (idioma == 'ko') return '위치 권한이 거부되었습니다';
-  if (idioma == 'ja') return '位置情報の許可が拒否されました';
-  return 'Location permission disabled';
+    if (idioma == 'es') return 'Permiso de ubicación denegado';
+    if (idioma == 'fr') return 'Autorisation de localisation refusée';
+    if (idioma == 'it') return 'Autorizzazione alla posizione negata';
+    if (idioma == 'de') return 'Standortberechtigung verweigert';
+    if (idioma == 'ru') return 'Доступ к геолокации запрещён';
+    if (idioma == 'pt') return 'Permissão de localização negada';
+    if (idioma == 'ca') return 'Permís d\'ubicació denegat';
+    if (idioma == 'he') return 'הרשאת מיקום נדחתה';
+    if (idioma == 'uk') return 'Дозвіл на геолокацію відхилено';
+    if (idioma == 'ar') return 'تم رفض إذن الموقع';
+    if (idioma == 'zh') return '位置权限被拒绝';
+    if (idioma == 'ko') return '위치 권한이 거부되었습니다';
+    if (idioma == 'ja') return '位置情報の許可が拒否されました';
+    return 'Location permission disabled';
   }
 
   static String stringCuerpoPermisoDialogLocation(String idioma) {
-  if (idioma == 'es') return 'Debes activar el permiso de ubicación para la app en los ajustes del móvil';
-  if (idioma == 'fr') return 'Vous devez activer l\'autorisation de localisation pour l\'application dans les paramètres du téléphone';
-  if (idioma == 'it') return 'Devi attivare l\'autorizzazione alla posizione per l\'app nelle impostazioni del telefono';
-  if (idioma == 'de') return 'Du musst die Standortberechtigung für die App in den Geräteeinstellungen aktivieren';
-  if (idioma == 'ru') return 'Вам необходимо включить разрешение на доступ к геолокации для приложения в настройках телефона';
-  if (idioma == 'pt') return 'Deve ativar a permissão de localização para o app nas configurações do dispositivo';
-  if (idioma == 'ca') return 'Has d\'activar el permís d\'ubicació per a l\'app als ajustos del mòbil';
-  if (idioma == 'he') return 'עליך להפעיל את הרשאת המיקום עבור האפליקציה בהגדרות המכשיר';
-  if (idioma == 'uk') return 'Ви повинні ввімкнути дозвіл на геолокацію для додатка в налаштуваннях телефону';
-  if (idioma == 'ar') return 'يجب عليك تفعيل إذن الموقع للتطبيق في إعدادات الهاتف';
-  if (idioma == 'zh') return '您需要在手机设置中为该应用开启位置权限';
-  if (idioma == 'ko') return '휴대폰 설정에서 앱의 위치 권한을 활성화해야 합니다';
-  if (idioma == 'ja') return 'スマートフォンの設定でアプリの位置情報の許可を有効にする必要があります';
-  return 'You need to enable the location permission for the app in your device settings';
-}
+    if (idioma == 'es')
+      return 'Debes activar el permiso de ubicación para la app en los ajustes del móvil';
+    if (idioma == 'fr')
+      return 'Vous devez activer l\'autorisation de localisation pour l\'application dans les paramètres du téléphone';
+    if (idioma == 'it')
+      return 'Devi attivare l\'autorizzazione alla posizione per l\'app nelle impostazioni del telefono';
+    if (idioma == 'de')
+      return 'Du musst die Standortberechtigung für die App in den Geräteeinstellungen aktivieren';
+    if (idioma == 'ru')
+      return 'Вам необходимо включить разрешение на доступ к геолокации для приложения в настройках телефона';
+    if (idioma == 'pt')
+      return 'Deve ativar a permissão de localização para o app nas configurações do dispositivo';
+    if (idioma == 'ca')
+      return 'Has d\'activar el permís d\'ubicació per a l\'app als ajustos del mòbil';
+    if (idioma == 'he')
+      return 'עליך להפעיל את הרשאת המיקום עבור האפליקציה בהגדרות המכשיר';
+    if (idioma == 'uk')
+      return 'Ви повинні ввімкнути дозвіл на геолокацію для додатка в налаштуваннях телефону';
+    if (idioma == 'ar')
+      return 'يجب عليك تفعيل إذن الموقع للتطبيق في إعدادات الهاتف';
+    if (idioma == 'zh') return '您需要在手机设置中为该应用开启位置权限';
+    if (idioma == 'ko') return '휴대폰 설정에서 앱의 위치 권한을 활성화해야 합니다';
+    if (idioma == 'ja') return 'スマートフォンの設定でアプリの位置情報の許可を有効にする必要があります';
+    return 'You need to enable the location permission for the app in your device settings';
+  }
 
   static String stringLocationText(String idioma) {
-  if (idioma == 'es') return 'Ubicación';
-  if (idioma == 'fr') return 'Localisation';
-  if (idioma == 'it') return 'Posizione';
-  if (idioma == 'de') return 'Standort';
-  if (idioma == 'ru') return 'Местоположение';
-  if (idioma == 'pt') return 'Localização';
-  if (idioma == 'ca') return 'Ubicació';
-  if (idioma == 'he') return 'מיקום';
-  if (idioma == 'uk') return 'Місцезнаходження';
-  if (idioma == 'ar') return 'الموقع';
-  if (idioma == 'zh') return '位置';
-  if (idioma == 'ko') return '위치';
-  if (idioma == 'ja') return '位置情報';
-  return 'Location';
-}
+    if (idioma == 'es') return 'Ubicación';
+    if (idioma == 'fr') return 'Localisation';
+    if (idioma == 'it') return 'Posizione';
+    if (idioma == 'de') return 'Standort';
+    if (idioma == 'ru') return 'Местоположение';
+    if (idioma == 'pt') return 'Localização';
+    if (idioma == 'ca') return 'Ubicació';
+    if (idioma == 'he') return 'מיקום';
+    if (idioma == 'uk') return 'Місцезнаходження';
+    if (idioma == 'ar') return 'الموقع';
+    if (idioma == 'zh') return '位置';
+    if (idioma == 'ko') return '위치';
+    if (idioma == 'ja') return '位置情報';
+    return 'Location';
+  }
 
   static String stringAdvisoryLocationNotEnabled(String idioma) {
-  if (idioma == 'es') return 'Al no tener activado la ubicación debes buscar y elegir una ubicación por defecto';
-  if (idioma == 'fr') return 'La localisation étant désactivée, vous devez rechercher et choisir un emplacement par défaut';
-  if (idioma == 'it') return 'Avendo la posizione disattivata, devi cercare e scegliere una posizione predefinita';
-  if (idioma == 'de') return 'Da der Standort deaktiviert ist, musst du einen Standardstandort suchen und auswählen';
-  if (idioma == 'ru') return 'Поскольку геолокация отключена, вам необходимо найти и выбрать местоположение по умолчанию';
-  if (idioma == 'pt') return 'Como a localização está desativada, deve procurar e escolher uma localização predefinida';
-  if (idioma == 'ca') return 'En no tenir activada la ubicació, has de buscar i triar una ubicació per defecte';
-  if (idioma == 'he') return 'מאחר שהמיקום מושבת, עליך לחפש ולבחור מיקום ברירת מחדל';
-  if (idioma == 'uk') return 'Оскільки геолокацію вимкнено, вам потрібно знайти та вибрати місцезнаходження за замовчуванням';
-  if (idioma == 'ar') return 'نظرًا لإيقاف تشغيل الموقع، يجب عليك البحث عن موقع افتراضي واختياره';
-  if (idioma == 'zh') return '由于未开启位置信息，您需要搜索并选择一个默认位置';
-  if (idioma == 'ko') return '위치 서비스가 비활성화되어 있으므로 기본 위치를 검색하여 선택해야 합니다';
-  if (idioma == 'ja') return '位置情報が無効になっているため、デフォルトの場所を検索して選択する必要があります';
-  return 'If you have disabled the location you need to search and choose a default location';
-}
+    if (idioma == 'es')
+      return 'Al no tener activado la ubicación debes buscar y elegir una ubicación por defecto';
+    if (idioma == 'fr')
+      return 'La localisation étant désactivée, vous devez rechercher et choisir un emplacement par défaut';
+    if (idioma == 'it')
+      return 'Avendo la posizione disattivata, devi cercare e scegliere una posizione predefinita';
+    if (idioma == 'de')
+      return 'Da der Standort deaktiviert ist, musst du einen Standardstandort suchen und auswählen';
+    if (idioma == 'ru')
+      return 'Поскольку геолокация отключена, вам необходимо найти и выбрать местоположение по умолчанию';
+    if (idioma == 'pt')
+      return 'Como a localização está desativada, deve procurar e escolher uma localização predefinida';
+    if (idioma == 'ca')
+      return 'En no tenir activada la ubicació, has de buscar i triar una ubicació per defecte';
+    if (idioma == 'he')
+      return 'מאחר שהמיקום מושבת, עליך לחפש ולבחור מיקום ברירת מחדל';
+    if (idioma == 'uk')
+      return 'Оскільки геолокацію вимкнено, вам потрібно знайти та вибрати місцезнаходження за замовчуванням';
+    if (idioma == 'ar')
+      return 'نظرًا لإيقاف تشغيل الموقع، يجب عليك البحث عن موقع افتراضي واختياره';
+    if (idioma == 'zh') return '由于未开启位置信息，您需要搜索并选择一个默认位置';
+    if (idioma == 'ko') return '위치 서비스가 비활성화되어 있으므로 기본 위치를 검색하여 선택해야 합니다';
+    if (idioma == 'ja') return '位置情報が無効になっているため、デフォルトの場所を検索して選択する必要があります';
+    return 'If you have disabled the location you need to search and choose a default location';
+  }
 
   static String stringChoosen(String idioma) {
-  if (idioma == 'es') return 'ELEGIDO';
-  if (idioma == 'fr') return 'CHOISI';
-  if (idioma == 'it') return 'SCELTO';
-  if (idioma == 'de') return 'GEWÄHLT';
-  if (idioma == 'ru') return 'ВЫБРАНО';
-  if (idioma == 'pt') return 'ESCOLHIDO';
-  if (idioma == 'ca') return 'TRIAT';
-  if (idioma == 'he') return 'נבחר';
-  if (idioma == 'uk') return 'ОБРАНО';
-  if (idioma == 'ar') return 'مُختار';
-  if (idioma == 'zh') return '已选择';
-  if (idioma == 'ko') return '선택됨';
-  if (idioma == 'ja') return '選択済み';
-  return 'CHOSEN';
-}
+    if (idioma == 'es') return 'ELEGIDO';
+    if (idioma == 'fr') return 'CHOISI';
+    if (idioma == 'it') return 'SCELTO';
+    if (idioma == 'de') return 'GEWÄHLT';
+    if (idioma == 'ru') return 'ВЫБРАНО';
+    if (idioma == 'pt') return 'ESCOLHIDO';
+    if (idioma == 'ca') return 'TRIAT';
+    if (idioma == 'he') return 'נבחר';
+    if (idioma == 'uk') return 'ОБРАНО';
+    if (idioma == 'ar') return 'مُختار';
+    if (idioma == 'zh') return '已选择';
+    if (idioma == 'ko') return '선택됨';
+    if (idioma == 'ja') return '選択済み';
+    return 'CHOSEN';
+  }
 
-static String stringChoose(String idioma) {
-  if (idioma == 'es') return 'ELEGIR';
-  if (idioma == 'fr') return 'CHOISIR';
-  if (idioma == 'it') return 'SCEGLI';
-  if (idioma == 'de') return 'WÄHLEN';
-  if (idioma == 'ru') return 'ВЫБРАТЬ';
-  if (idioma == 'pt') return 'ESCOLHER';
-  if (idioma == 'ca') return 'TRIAR';
-  if (idioma == 'he') return 'בחר';
-  if (idioma == 'uk') return 'ОБРАТИ';
-  if (idioma == 'ar') return 'اختر';
-  if (idioma == 'zh') return '选择';
-  if (idioma == 'ko') return '선택';
-  if (idioma == 'ja') return '選択';
-  return 'CHOOSE';
-}
+  static String stringChoose(String idioma) {
+    if (idioma == 'es') return 'ELEGIR';
+    if (idioma == 'fr') return 'CHOISIR';
+    if (idioma == 'it') return 'SCEGLI';
+    if (idioma == 'de') return 'WÄHLEN';
+    if (idioma == 'ru') return 'ВЫБРАТЬ';
+    if (idioma == 'pt') return 'ESCOLHER';
+    if (idioma == 'ca') return 'TRIAR';
+    if (idioma == 'he') return 'בחר';
+    if (idioma == 'uk') return 'ОБРАТИ';
+    if (idioma == 'ar') return 'اختر';
+    if (idioma == 'zh') return '选择';
+    if (idioma == 'ko') return '선택';
+    if (idioma == 'ja') return '選択';
+    return 'CHOOSE';
+  }
 
   static String stringSaveChanges(String idioma) {
-  if (idioma == 'es') return 'Guardar cambios';
-  if (idioma == 'fr') return 'Enregistrer les modifications';
-  if (idioma == 'it') return 'Salva modifiche';
-  if (idioma == 'de') return 'Änderungen speichern';
-  if (idioma == 'ru') return 'Сохранить изменения';
-  if (idioma == 'pt') return 'Guardar alterações';
-  if (idioma == 'ca') return 'Desa els canvis';
-  if (idioma == 'he') return 'שמור שינויים';
-  if (idioma == 'uk') return 'Зберегти зміни';
-  if (idioma == 'ar') return 'حفظ التغييرات';
-  if (idioma == 'zh') return '保存更改';
-  if (idioma == 'ko') return '변경 사항 저장';
-  if (idioma == 'ja') return '変更を保存';
-  return 'Save changes';
-}
+    if (idioma == 'es') return 'Guardar cambios';
+    if (idioma == 'fr') return 'Enregistrer les modifications';
+    if (idioma == 'it') return 'Salva modifiche';
+    if (idioma == 'de') return 'Änderungen speichern';
+    if (idioma == 'ru') return 'Сохранить изменения';
+    if (idioma == 'pt') return 'Guardar alterações';
+    if (idioma == 'ca') return 'Desa els canvis';
+    if (idioma == 'he') return 'שמור שינויים';
+    if (idioma == 'uk') return 'Зберегти зміни';
+    if (idioma == 'ar') return 'حفظ التغييرات';
+    if (idioma == 'zh') return '保存更改';
+    if (idioma == 'ko') return '변경 사항 저장';
+    if (idioma == 'ja') return '変更を保存';
+    return 'Save changes';
+  }
 
   static String stringDefaultLocation(String idioma) {
-  if (idioma == 'es') return 'Ubicación por defecto';
-  if (idioma == 'fr') return 'Emplacement par défaut';
-  if (idioma == 'it') return 'Posizione predefinita';
-  if (idioma == 'de') return 'Standardstandort';
-  if (idioma == 'ru') return 'Местоположение по умолчанию';
-  if (idioma == 'pt') return 'Localização predefinida';
-  if (idioma == 'ca') return 'Ubicació per defecte';
-  if (idioma == 'he') return 'מיקום ברירת מחדל';
-  if (idioma == 'uk') return 'Місцезнаходження за замовчуванням';
-  if (idioma == 'ar') return 'الموقع الافتراضي';
-  if (idioma == 'zh') return '默认位置';
-  if (idioma == 'ko') return '기본 위치';
-  if (idioma == 'ja') return 'デフォルトの場所';
-  return 'Default location';
-}
+    if (idioma == 'es') return 'Ubicación por defecto';
+    if (idioma == 'fr') return 'Emplacement par défaut';
+    if (idioma == 'it') return 'Posizione predefinita';
+    if (idioma == 'de') return 'Standardstandort';
+    if (idioma == 'ru') return 'Местоположение по умолчанию';
+    if (idioma == 'pt') return 'Localização predefinida';
+    if (idioma == 'ca') return 'Ubicació per defecte';
+    if (idioma == 'he') return 'מיקום ברירת מחדל';
+    if (idioma == 'uk') return 'Місцезнаходження за замовчуванням';
+    if (idioma == 'ar') return 'الموقع الافتراضي';
+    if (idioma == 'zh') return '默认位置';
+    if (idioma == 'ko') return '기본 위치';
+    if (idioma == 'ja') return 'デフォルトの場所';
+    return 'Default location';
+  }
 
   static String stringAIScreenAppBar(String idioma) {
-  if (idioma == 'es' || idioma == 'fr' || idioma == 'it' || idioma == 'pt' || idioma == 'ca') {
-    return "Sunny IA";
+    if (idioma == 'es' ||
+        idioma == 'fr' ||
+        idioma == 'it' ||
+        idioma == 'pt' ||
+        idioma == 'ca') {
+      return "Sunny IA";
+    }
+    return "Sunny AI";
   }
-  return "Sunny AI";
-}
 
   static String stringMiddleTittleAIScreen(String idioma) {
-  if (idioma == 'es') return 'Pregunta por el tiempo en tu ubicación o en cualquier ciudad del mundo.';
-  if (idioma == 'fr') return "Demandez la météo de votre position ou de n'importe quelle ville du monde.";
-  if (idioma == 'it') return 'Chiedi il meteo nella tua posizione o in qualsiasi città del mondo.';
-  if (idioma == 'de') return 'Frage nach dem Wetter an deinem Standort oder in einer beliebigen Stadt der Welt.';
-  if (idioma == 'ru') return 'Спросите о погоде в вашем местоположении или в любом городе мира.';
-  if (idioma == 'pt') return 'Pergunte sobre o tempo na sua localização ou em qualquer cidade do mundo.';
-  if (idioma == 'ca') return 'Pregunta pel temps a la teva ubicació o a qualsevol ciutat del món.';
-  if (idioma == 'he') return 'שאל על מזג האוויר במיקום שלך או בכל עיר בעולם.';
-  if (idioma == 'uk') return 'Запитайте про погоду у вашому місці або в будь-якому місті світу.';
-  if (idioma == 'ar') return 'اسأل عن الطقس في موقعك أو في أي مدينة في العالم.';
-  if (idioma == 'zh') return '询问您所在位置或世界上任何城市的天气。';
-  if (idioma == 'ko') return '현재 위치나 전 세계 어느 도시의 날씨든 물어보세요.';
-  if (idioma == 'ja') return '現在地や世界中の都市の天気について質問してください。';
-  return 'Ask about the weather in your location or in any city in the world.';
-}
+    if (idioma == 'es')
+      return 'Pregunta por el tiempo en tu ubicación o en cualquier ciudad del mundo.';
+    if (idioma == 'fr')
+      return "Demandez la météo de votre position ou de n'importe quelle ville du monde.";
+    if (idioma == 'it')
+      return 'Chiedi il meteo nella tua posizione o in qualsiasi città del mondo.';
+    if (idioma == 'de')
+      return 'Frage nach dem Wetter an deinem Standort oder in einer beliebigen Stadt der Welt.';
+    if (idioma == 'ru')
+      return 'Спросите о погоде в вашем местоположении или в любом городе мира.';
+    if (idioma == 'pt')
+      return 'Pergunte sobre o tempo na sua localização ou em qualquer cidade do mundo.';
+    if (idioma == 'ca')
+      return 'Pregunta pel temps a la teva ubicació o a qualsevol ciutat del món.';
+    if (idioma == 'he') return 'שאל על מזג האוויר במיקום שלך או בכל עיר בעולם.';
+    if (idioma == 'uk')
+      return 'Запитайте про погоду у вашому місці або в будь-якому місті світу.';
+    if (idioma == 'ar')
+      return 'اسأل عن الطقس في موقعك أو في أي مدينة في العالم.';
+    if (idioma == 'zh') return '询问您所在位置或世界上任何城市的天气。';
+    if (idioma == 'ko') return '현재 위치나 전 세계 어느 도시의 날씨든 물어보세요.';
+    if (idioma == 'ja') return '現在地や世界中の都市の天気について質問してください。';
+    return 'Ask about the weather in your location or in any city in the world.';
+  }
 
-static String stringAISuggestion1(String idioma, String ciudadActual) {
-  if (idioma == 'es') return '¿Qué tiempo hará mañana en $ciudadActual?';
-  if (idioma == 'fr') return 'Quel temps fera-t-il demain à $ciudadActual ?';
-  if (idioma == 'it') return 'Che tempo farà domani a $ciudadActual?';
-  if (idioma == 'de') return 'Wie wird das Wetter morgen in $ciudadActual?';
-  if (idioma == 'ru') return 'Какая погода будет завтра в $ciudadActual?';
-  if (idioma == 'pt') return 'Como estará o tempo amanhã em $ciudadActual?';
-  if (idioma == 'ca') return 'Quin temps farà demà a $ciudadActual?';
-  if (idioma == 'he') return 'מה יהיה מזג האוויר מחר ב$ciudadActual?';
-  if (idioma == 'uk') return 'Яка погода буде завтра в $ciudadActual?';
-  if (idioma == 'ar') return 'كيف سيكون الطقس غدًا في $ciudadActual؟';
-  if (idioma == 'zh') return '$ciudadActual明天天气怎么样？';
-  if (idioma == 'ko') return '내일 $ciudadActual 날씨는 어떨까요?';
-  if (idioma == 'ja') return '$ciudadActualの明日の天気はどうなりますか？';
-  return 'What will the weather be like tomorrow in $ciudadActual?';
-}
+  static String stringAISuggestion1(String idioma, String ciudadActual) {
+    final ciudad = ciudadActual.split(RegExp(r'[,，、]')).first.trim();
+    final hayCiudad = ciudad.isNotEmpty;
 
-static String stringAISuggestion2(String idioma) {
-  if (idioma == 'es') return '¿Necesito paraguas hoy?';
-  if (idioma == 'fr') return "Ai-je besoin d'un parapluie aujourd'hui ?";
-  if (idioma == 'it') return "Ho bisogno dell'ombrello oggi?";
-  if (idioma == 'de') return 'Brauche ich heute einen Regenschirm?';
-  if (idioma == 'ru') return 'Мне понадобится зонт сегодня?';
-  if (idioma == 'pt') return 'Preciso de guarda-chuva hoje?';
-  if (idioma == 'ca') return 'Necessito paraigua avui?';
-  if (idioma == 'he') return 'האם אני צריך מטרייה היום?';
-  if (idioma == 'uk') return 'Чи потрібна мені парасолька сьогодні?';
-  if (idioma == 'ar') return 'هل أحتاج إلى مظلة اليوم؟';
-  if (idioma == 'zh') return '今天我需要带伞吗？';
-  if (idioma == 'ko') return '오늘 우산이 필요할까요?';
-  if (idioma == 'ja') return '今日は傘が必要ですか？';
-  return 'Do I need an umbrella today?';
-}
+    if (idioma == 'es')
+      return hayCiudad
+          ? '¿Qué tiempo hará mañana en $ciudad?'
+          : '¿Qué tiempo hará mañana en mi ubicación?';
+    if (idioma == 'fr')
+      return hayCiudad
+          ? 'Quel temps fera-t-il demain à $ciudad ?'
+          : 'Quel temps fera-t-il demain à ma position ?';
+    if (idioma == 'it')
+      return hayCiudad
+          ? 'Che tempo farà domani a $ciudad?'
+          : 'Che tempo farà domani nella mia posizione?';
+    if (idioma == 'de')
+      return hayCiudad
+          ? 'Wie wird das Wetter morgen in $ciudad?'
+          : 'Wie wird das Wetter morgen an meinem Standort?';
+    if (idioma == 'ru')
+      return hayCiudad
+          ? 'Какая погода будет завтра в $ciudad?'
+          : 'Какая погода будет завтра в моем местоположении?';
+    if (idioma == 'pt')
+      return hayCiudad
+          ? 'Como estará o tempo amanhã em $ciudad?'
+          : 'Como estará o tempo amanhã na minha localização?';
+    if (idioma == 'ca')
+      return hayCiudad
+          ? 'Quin temps farà demà a $ciudad?'
+          : 'Quin temps farà demà a la meva ubicació?';
+    if (idioma == 'he')
+      return hayCiudad
+          ? 'מה יהיה מזג האוויר מחר ב$ciudad?'
+          : 'מה יהיה מזג האוויר מחר במיקום שלי?';
+    if (idioma == 'uk')
+      return hayCiudad
+          ? 'Яка погода буде завтра в $ciudad?'
+          : 'Яка погода буде завтра у моєму місці?';
+    if (idioma == 'ar')
+      return hayCiudad
+          ? 'كيف سيكون الطقس غدًا في $ciudad؟'
+          : 'كيف سيكون الطقس غدًا في موقعي؟';
+    if (idioma == 'zh') return hayCiudad ? '$ciudad明天天气怎么样？' : '我所在的位置明天天气怎么样？';
+    if (idioma == 'ko')
+      return hayCiudad ? '내일 $ciudad 날씨는 어떨까요?' : '내 위치의 내일 날씨는 어떨까요?';
+    if (idioma == 'ja')
+      return hayCiudad ? '$ciudadの明日の天気はどうなりますか？' : '現在地の明日の天気はどうなりますか？';
+    return hayCiudad
+        ? 'What will the weather be like tomorrow in $ciudad?'
+        : 'What will the weather be like tomorrow in my location?';
+  }
 
-static String stringAISuggestion3(String idioma) {
-  final city = AICities.getRandomCity(idioma);
+  static String stringAISuggestion2(String idioma) {
+    if (idioma == 'es') return '¿Necesito paraguas hoy?';
+    if (idioma == 'fr') return "Ai-je besoin d'un parapluie aujourd'hui ?";
+    if (idioma == 'it') return "Ho bisogno dell'ombrello oggi?";
+    if (idioma == 'de') return 'Brauche ich heute einen Regenschirm?';
+    if (idioma == 'ru') return 'Мне понадобится зонт сегодня?';
+    if (idioma == 'pt') return 'Preciso de guarda-chuva hoje?';
+    if (idioma == 'ca') return 'Necessito paraigua avui?';
+    if (idioma == 'he') return 'האם אני צריך מטרייה היום?';
+    if (idioma == 'uk') return 'Чи потрібна мені парасолька сьогодні?';
+    if (idioma == 'ar') return 'هل أحتاج إلى مظلة اليوم؟';
+    if (idioma == 'zh') return '今天我需要带伞吗？';
+    if (idioma == 'ko') return '오늘 우산이 필요할까요?';
+    if (idioma == 'ja') return '今日は傘が必要ですか？';
+    return 'Do I need an umbrella today?';
+  }
 
-  if (idioma == 'es') return 'Dime el tiempo para mañana en $city';
-  if (idioma == 'fr') return 'Dis-moi la météo pour demain à $city';
-  if (idioma == 'it') return 'Dimmi il meteo per domani a $city';
-  if (idioma == 'de') return 'Sag mir das Wetter für morgen in $city';
-  if (idioma == 'ru') return 'Скажи мне погоду на завтра в $city';
-  if (idioma == 'pt') return 'Diz-me o tempo para amanhã em $city';
-  if (idioma == 'ca') return 'Digues-me el temps per a demà a $city';
-  if (idioma == 'he') return 'תגיד לי מה מזג האוויר למחר ב$city';
-  if (idioma == 'uk') return 'Скажи мені погоду на завтра $city';
-  if (idioma == 'ar') return 'أخبرني عن حالة الطقس غدًا في $city';
-  if (idioma == 'zh') return '告诉我$city明天的天气';
-  if (idioma == 'ko') return '내일 $city 날씨 알려줘';
-  if (idioma == 'ja') return '明日の$cityの天気を教えて';
-  return 'Tell me the weather for tomorrow in $city';
-}
+  static String stringAISuggestion3(String idioma) {
+    final city = AICities.getRandomCity(idioma);
+
+    if (idioma == 'es') return 'Dime el tiempo para mañana en $city';
+    if (idioma == 'fr') return 'Dis-moi la météo pour demain à $city';
+    if (idioma == 'it') return 'Dimmi il meteo per domani a $city';
+    if (idioma == 'de') return 'Sag mir das Wetter für morgen in $city';
+    if (idioma == 'ru') return 'Скажи мне погоду на завтра в $city';
+    if (idioma == 'pt') return 'Diz-me o tempo para amanhã em $city';
+    if (idioma == 'ca') return 'Digues-me el temps per a demà a $city';
+    if (idioma == 'he') return 'תגיד לי מה מזג האוויר למחר ב$city';
+    if (idioma == 'uk') return 'Скажи мені погоду на завтра $city';
+    if (idioma == 'ar') return 'أخبرني عن حالة الطقس غدًا في $city';
+    if (idioma == 'zh') return '告诉我$city明天的天气';
+    if (idioma == 'ko') return '내일 $city 날씨 알려줘';
+    if (idioma == 'ja') return '明日の$cityの天気を教えて';
+    return 'Tell me the weather for tomorrow in $city';
+  }
 
   static String stringHintTextAIScreen(String idioma) {
-  if (idioma == 'es') return 'Pregunta sobre el tiempo...';
-  if (idioma == 'fr') return 'Posez une question sur la météo...';
-  if (idioma == 'it') return 'Chiedi informazioni sul meteo...';
-  if (idioma == 'de') return 'Frag nach dem Wetter...';
-  if (idioma == 'ru') return 'Спросите о погоде...';
-  if (idioma == 'pt') return 'Pergunte sobre o tempo...';
-  if (idioma == 'ca') return 'Pregunta sobre el temps...';
-  if (idioma == 'he') return 'שאל על מזג האוויר...';
-  if (idioma == 'uk') return 'Запитайте про погоду...';
-  if (idioma == 'ar') return 'اسأل عن الطقس...';
-  if (idioma == 'zh') return '询问天气...';
-  if (idioma == 'ko') return '날씨에 대해 물어보세요...';
-  if (idioma == 'ja') return '天気について質問する...';
-  return 'Ask about the weather...';
-}
+    if (idioma == 'es') return 'Pregunta sobre el tiempo...';
+    if (idioma == 'fr') return 'Posez une question sur la météo...';
+    if (idioma == 'it') return 'Chiedi informazioni sul meteo...';
+    if (idioma == 'de') return 'Frag nach dem Wetter...';
+    if (idioma == 'ru') return 'Спросите о погоде...';
+    if (idioma == 'pt') return 'Pergunte sobre o tempo...';
+    if (idioma == 'ca') return 'Pregunta sobre el temps...';
+    if (idioma == 'he') return 'שאל על מזג האוויר...';
+    if (idioma == 'uk') return 'Запитайте про погоду...';
+    if (idioma == 'ar') return 'اسأل عن الطقس...';
+    if (idioma == 'zh') return '询问天气...';
+    if (idioma == 'ko') return '날씨에 대해 물어보세요...';
+    if (idioma == 'ja') return '天気について質問する...';
+    return 'Ask about the weather...';
+  }
 
   static String stringErrorAIServerDown(String idiomaActual) {
-  if (idiomaActual == 'es') return 'El asistente de IA no está disponible en este momento. Inténtalo de nuevo más tarde.';
-  if (idiomaActual == 'fr') return "L'assistant IA n'est pas disponible pour le moment. Réessayez plus tard.";
-  if (idiomaActual == 'it') return "L'assistente IA non è disponibile al momento. Riprova più tardi.";
-  if (idiomaActual == 'de') return 'Der KI-Assistent ist derzeit nicht verfügbar. Bitte versuche es später erneut.';
-  if (idiomaActual == 'ru') return 'ИИ-помощник сейчас недоступен. Пожалуйста, попробуйте позже.';
-  if (idiomaActual == 'pt') return 'O assistente de IA não está disponível no momento. Tente novamente mais tarde.';
-  if (idiomaActual == 'ca') return "L'assistent d'IA no està disponible en aquest moment. Torna-ho a provar més tard.";
-  if (idiomaActual == 'he') return 'עוזר ה-AI אינו זמין כרגע. נסה שוב מאוחר יותר.';
-  if (idiomaActual == 'uk') return 'ШІ-помічник зараз недоступний. Спробуйте пізніше.';
-  if (idiomaActual == 'ar') return 'مساعد الذكاء الاصطناعي غير متوفر حاليًا. يرجى المحاولة مرة أخرى لاحقًا.';
-  if (idiomaActual == 'zh') return 'AI 助手当前不可用，请稍后再试。';
-  if (idiomaActual == 'ko') return '현재 AI 어시스턴트를 사용할 수 없습니다. 나중에 다시 시도해 주세요.';
-  if (idiomaActual == 'ja') return '現在AIアシスタントを利用できません。後でもう一度お試しください。';
-  return 'The AI assistant is currently unavailable. Please try again later.';
+    if (idiomaActual == 'es')
+      return 'El asistente de IA no está disponible en este momento. Inténtalo de nuevo más tarde.';
+    if (idiomaActual == 'fr')
+      return "L'assistant IA n'est pas disponible pour le moment. Réessayez plus tard.";
+    if (idiomaActual == 'it')
+      return "L'assistente IA non è disponibile al momento. Riprova più tardi.";
+    if (idiomaActual == 'de')
+      return 'Der KI-Assistent ist derzeit nicht verfügbar. Bitte versuche es später erneut.';
+    if (idiomaActual == 'ru')
+      return 'ИИ-помощник сейчас недоступен. Пожалуйста, попробуйте позже.';
+    if (idiomaActual == 'pt')
+      return 'O assistente de IA não está disponível no momento. Tente novamente mais tarde.';
+    if (idiomaActual == 'ca')
+      return "L'assistent d'IA no està disponible en aquest moment. Torna-ho a provar més tard.";
+    if (idiomaActual == 'he')
+      return 'עוזר ה-AI אינו זמין כרגע. נסה שוב מאוחר יותר.';
+    if (idiomaActual == 'uk')
+      return 'ШІ-помічник зараз недоступний. Спробуйте пізніше.';
+    if (idiomaActual == 'ar')
+      return 'مساعد الذكاء الاصطناعي غير متوفر حاليًا. يرجى المحاولة مرة أخرى لاحقًا.';
+    if (idiomaActual == 'zh') return 'AI 助手当前不可用，请稍后再试。';
+    if (idiomaActual == 'ko') return '현재 AI 어시스턴트를 사용할 수 없습니다. 나중에 다시 시도해 주세요.';
+    if (idiomaActual == 'ja') return '現在AIアシスタントを利用できません。後でもう一度お試しください。';
+    return 'The AI assistant is currently unavailable. Please try again later.';
+  }
+
+  static String stringAIThinking(String idioma) {
+  if (idioma == 'es') return 'Sunny IA está pensando...';
+  if (idioma == 'fr') return 'Sunny IA réfléchit...';
+  if (idioma == 'it') return 'Sunny IA sta pensando...';
+  if (idioma == 'de') return 'Sunny AI denkt nach...';
+  if (idioma == 'ru') return 'Sunny AI думает...';
+  if (idioma == 'pt') return 'Sunny IA está a pensar...';
+  if (idioma == 'ca') return 'Sunny IA està pensant...';
+  if (idioma == 'he') return 'Sunny AI חושב...';
+  if (idioma == 'uk') return 'Sunny AI думає...';
+  if (idioma == 'ar') return 'Sunny AI يفكر...';
+  if (idioma == 'zh') return 'Sunny AI 正在思考...';
+  if (idioma == 'ko') return 'Sunny AI가 생각 중입니다...';
+  if (idioma == 'ja') return 'Sunny AIが考えています...';
+  return 'Sunny AI is thinking...';
+}
+
+  static String stringAdvisoryAICanMakeErrors(String idioma) {
+  if (idioma == 'es') return "Sunny IA es un agente de IA y puede cometer errores o fallar";
+  if (idioma == 'fr') return "Sunny IA est un agent d'IA et peut commettre des erreurs ou rencontrer des pannes";
+  if (idioma == 'it') return "Sunny IA è un agente di IA e può commettere errori o avere malfunzionamenti";
+  if (idioma == 'de') return "Sunny AI ist ein KI-Agent und kann Fehler machen oder ausfallen";
+  if (idioma == 'ru') return "Sunny AI — это ИИ-агент, он может совершать ошибки или давать сбои";
+  if (idioma == 'pt') return "Sunny IA é um agente de IA e pode cometer erros ou falhar";
+  if (idioma == 'ca') return "Sunny IA és un agent d'IA i pot cometre errors o fallar";
+  if (idioma == 'he') return "Sunny AI הוא סוכן בינה מלאכותית ועלול לעשות טעויות או להיכשל";
+  if (idioma == 'uk') return "Sunny AI — це ШІ-агент, який може припускатися помилок або давати збої";
+  if (idioma == 'ar') return "Sunny AI هو وكيل ذكاء اصطناعي وقد يرتكب أخطاء أو يتعطل";
+  if (idioma == 'zh') return "Sunny AI 是一个人工智能代理，可能会出错或发生故障";
+  if (idioma == 'ko') return "Sunny AI는 AI 에이전트이므로 실수를 하거나 오류가 발생할 수 있습니다";
+  if (idioma == 'ja') return "Sunny AIはAIエージェントであり、間違いを犯したり不具合が発生したりする可能性があります";
+  return "Sunny AI is an AI agent and can make errors or fail";
 }
 }

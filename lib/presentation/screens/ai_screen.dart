@@ -140,6 +140,23 @@ class _AIScreenState extends State<AIScreen> {
             ),
             const SizedBox(width: 8),
             Text(Utils.stringAIScreenAppBar(configProvider.idiomaActual)),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.red.shade700,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'BETA',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
           ],
         ),
         actions: [
@@ -160,7 +177,7 @@ class _AIScreenState extends State<AIScreen> {
         children: [
           Expanded(
             child: mensajes.isEmpty
-                ? _buildEmptyState(isDark,configProvider,weatherProvider)
+                ? _buildEmptyState(isDark, configProvider, weatherProvider)
                 : ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.symmetric(
@@ -170,22 +187,31 @@ class _AIScreenState extends State<AIScreen> {
                     itemCount: mensajes.length + (_isLoading ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (_isLoading && index == mensajes.length) {
-                        return _buildTypingBubble(isDark);
+                        return _buildTypingBubble(isDark, configProvider);
                       }
                       final msg = mensajes[index];
                       return _buildMessageBubble(msg, isDark);
                     },
                   ),
           ),
+          Text(Utils.stringAdvisoryAICanMakeErrors(configProvider.idiomaActual)),
+          SizedBox(height: 10,),
           _buildInputBar(isDark, configProvider),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState(bool isDark, ConfigProvider configProvider, WeatherProvider weatherProvider) {
+  Widget _buildEmptyState(
+    bool isDark,
+    ConfigProvider configProvider,
+    WeatherProvider weatherProvider,
+  ) {
     final sugerencias = [
-      Utils.stringAISuggestion1(configProvider.idiomaActual,weatherProvider.localizacion!),
+      Utils.stringAISuggestion1(
+        configProvider.idiomaActual,
+        weatherProvider.localizacion!,
+      ),
       Utils.stringAISuggestion2(configProvider.idiomaActual),
       Utils.stringAISuggestion3(configProvider.idiomaActual),
     ];
@@ -272,7 +298,7 @@ class _AIScreenState extends State<AIScreen> {
     );
   }
 
-  Widget _buildTypingBubble(bool isDark) {
+  Widget _buildTypingBubble(bool isDark, ConfigProvider configProvider) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -287,17 +313,31 @@ class _AIScreenState extends State<AIScreen> {
             bottomRight: Radius.circular(18),
           ),
         ),
-        child: const SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                Utils.stringAIThinking(configProvider.idiomaActual),
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : Colors.black87,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildInputBar(bool isDark, ConfigProvider configProvider) {
-    
     return SafeArea(
       top: false,
       child: Container(
@@ -320,7 +360,9 @@ class _AIScreenState extends State<AIScreen> {
                 minLines: 1,
                 onSubmitted: (_) => _enviarMensaje(),
                 decoration: InputDecoration(
-                  hintText: Utils.stringHintTextAIScreen(configProvider.idiomaActual),
+                  hintText: Utils.stringHintTextAIScreen(
+                    configProvider.idiomaActual,
+                  ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,

@@ -70,8 +70,37 @@ class HomeScreen extends StatelessWidget {
             icon: Icon(Icons.timer),
             label: Utils.stringHourly(configProvider.idiomaActual),
           ),
+          //Botón de navegación
           BottomNavigationBarItem(
-            icon: Icon(Icons.auto_awesome),
+            icon: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                const Icon(Icons.auto_awesome),
+                Positioned(
+                  bottom: -40,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade400,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'BETA',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             label: Utils.stringAIScreenAppBar(configProvider.idiomaActual),
           ),
         ],
@@ -831,8 +860,9 @@ class HomeScreen extends StatelessWidget {
                                       fontWeight: FontWeight.w600,
                                       color:
                                           (navigationProvider
-                                                        .indiceTiempoDiasActual !=
-                                                    index && configProvider.isDarkTheme)
+                                                      .indiceTiempoDiasActual !=
+                                                  index &&
+                                              configProvider.isDarkTheme)
                                           ? Colors.white
                                           : Colors.black,
                                     ),
@@ -847,8 +877,9 @@ class HomeScreen extends StatelessWidget {
                                       fontSize: 16,
                                       color:
                                           (navigationProvider
-                                                        .indiceTiempoDiasActual !=
-                                                    index && configProvider.isDarkTheme)
+                                                      .indiceTiempoDiasActual !=
+                                                  index &&
+                                              configProvider.isDarkTheme)
                                           ? Colors.white
                                           : Colors.black,
                                     ),
@@ -871,8 +902,9 @@ class HomeScreen extends StatelessWidget {
                                             fontWeight: FontWeight.bold,
                                             color:
                                                 (navigationProvider
-                                                        .indiceTiempoDiasActual !=
-                                                    index && configProvider.isDarkTheme)
+                                                            .indiceTiempoDiasActual !=
+                                                        index &&
+                                                    configProvider.isDarkTheme)
                                                 ? Colors.white
                                                 : Colors.black,
                                           ),
@@ -883,8 +915,9 @@ class HomeScreen extends StatelessWidget {
                                             fontSize: 16,
                                             color:
                                                 (navigationProvider
-                                                        .indiceTiempoDiasActual !=
-                                                    index && configProvider.isDarkTheme)
+                                                            .indiceTiempoDiasActual !=
+                                                        index &&
+                                                    configProvider.isDarkTheme)
                                                 ? Colors.white
                                                 : Colors.black,
                                           ),
@@ -896,8 +929,9 @@ class HomeScreen extends StatelessWidget {
                                       size: 28,
                                       color:
                                           (navigationProvider
-                                                        .indiceTiempoDiasActual !=
-                                                    index && configProvider.isDarkTheme)
+                                                      .indiceTiempoDiasActual !=
+                                                  index &&
+                                              configProvider.isDarkTheme)
                                           ? Colors.white
                                           : Colors.black,
                                     ),

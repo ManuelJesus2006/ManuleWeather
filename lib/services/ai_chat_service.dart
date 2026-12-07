@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:manule_weather/environment.dart';
 import 'package:manule_weather/models/chat_message.dart';
 import 'package:http/http.dart' as http;
 
@@ -11,7 +12,7 @@ class ChatService {
   // - Emulador Android: 'http://10.0.2.2:8000'
   // - Móvil físico en tu Wi-Fi: 'http://192.168.X.X:8000'
   // - Producción (Render / Cloud Run): 'https://tu-api.onrender.com'
-  static const String _urlBase = 'http://10.0.2.2:8000';
+  static final String _urlBase = Environment.url_SUNNYAI;
 
   Future<String> enviarMensaje({
     required String message,
