@@ -24,6 +24,9 @@ class _AIScreenState extends State<AIScreen> {
   final ChatService _chatService = ChatService();
   bool _isLoading = false;
 
+  String? _ultimoIdioma;
+  String _sugerenciaAleatoria = '';
+
   @override
   void dispose() {
     _controller.dispose();
@@ -127,6 +130,13 @@ class _AIScreenState extends State<AIScreen> {
     final isDark = configProvider.isDarkTheme;
     final mensajes = configProvider.historialIA;
 
+    if (_ultimoIdioma != configProvider.idiomaActual) {
+      _ultimoIdioma = configProvider.idiomaActual;
+      _sugerenciaAleatoria = Utils.stringAISuggestion3(
+        configProvider.idiomaActual,
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -195,7 +205,7 @@ class _AIScreenState extends State<AIScreen> {
                   ),
           ),
           Text(Utils.stringAdvisoryAICanMakeErrors(configProvider.idiomaActual)),
-          SizedBox(height: 10,),
+          const SizedBox(height: 10),
           _buildInputBar(isDark, configProvider),
         ],
       ),
@@ -210,10 +220,10 @@ class _AIScreenState extends State<AIScreen> {
     final sugerencias = [
       Utils.stringAISuggestion1(
         configProvider.idiomaActual,
-        weatherProvider.localizacion!,
+        weatherProvider.localizacion ?? '',
       ),
       Utils.stringAISuggestion2(configProvider.idiomaActual),
-      Utils.stringAISuggestion3(configProvider.idiomaActual),
+      _sugerenciaAleatoria,
     ];
 
     return Center(
