@@ -78,20 +78,21 @@ class HomeScreen extends StatelessWidget {
               children: [
                 const Icon(Icons.auto_awesome),
                 Positioned(
-                  bottom: -40,
+                  top: -4,
+                  right: -24,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
+                      horizontal: 4,
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade400,
-                      borderRadius: BorderRadius.circular(6),
+                      color: Colors.red.shade700,
+                      borderRadius: BorderRadius.circular(5),
                     ),
                     child: const Text(
                       'BETA',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 8,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                         letterSpacing: 0.5,
