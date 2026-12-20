@@ -5663,8 +5663,12 @@ class Utils {
     else if (snowCmData.any((e) => e.round() >= 5))
       nivelSnowAlert = 1;
 
+    // Guardamos los IDs de las alertas que siguen activas en esta comprobación (cada 15 min)
+    final Set<int> idsActivos = {};
+
     // AVISOS RAYOS UVA
     if (uvData.any((e) => e.round() >= 8)) {
+      idsActivos.add(2);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedUV(idioma),
         cuerpo: Utils.stringAlertUV8(idioma),
@@ -5685,12 +5689,14 @@ class Utils {
         cuerpo: Utils.stringAlertRainAmount30to60(idioma),
         id: 4,
       );
-    if (nivelLluvia == 3)
+    if (nivelLluvia == 3) {
+      idsActivos.add(5);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedRain(idioma),
         cuerpo: Utils.stringAlertRainAmount60ormore(idioma),
         id: 5,
       );
+    }
 
     // LÓGICA AVISOS ALTAS TEMPERATURAS
     if (nivelTempAlta == 1)
@@ -5705,12 +5711,14 @@ class Utils {
         cuerpo: Utils.stringAlertTemperature40to44(idioma),
         id: 7,
       );
-    if (nivelTempAlta == 3)
+    if (nivelTempAlta == 3) {
+      idsActivos.add(8);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedTemp(idioma),
         cuerpo: Utils.stringAlertTemperature44ormore(idioma),
         id: 8,
       );
+    }
 
     // LÓGICA AVISOS BAJAS TEMPERATURAS
     if (nivelTempBaja == 1)
@@ -5725,12 +5733,14 @@ class Utils {
         cuerpo: Utils.stringAlertLowTemperature10to15(idioma),
         id: 10,
       );
-    if (nivelTempBaja == 3)
+    if (nivelTempBaja == 3) {
+      idsActivos.add(11);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedLowTemp(idioma),
         cuerpo: Utils.stringAlertLowTemperature15ormore(idioma),
         id: 11,
       );
+    }
 
     // LÓGICA AVISOS VELOCIDAD VIENTO
     if (nivelWindSpeed == 1)
@@ -5745,12 +5755,14 @@ class Utils {
         cuerpo: Utils.stringAlertWindSpeedOrange(idioma),
         id: 13,
       );
-    if (nivelWindSpeed == 3)
+    if (nivelWindSpeed == 3) {
+      idsActivos.add(14);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedWind(idioma),
         cuerpo: Utils.stringAlertWindSpeedRed(idioma),
         id: 14,
       );
+    }
 
     // LÓGICA AVISOS RACHAS MÁXIMAS DE VIENTO
     if (nivelWindGust == 1)
@@ -5765,12 +5777,14 @@ class Utils {
         cuerpo: Utils.stringAlertWindGustsOrange(idioma),
         id: 16,
       );
-    if (nivelWindGust == 3)
+    if (nivelWindGust == 3) {
+      idsActivos.add(17);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedGust(idioma),
         cuerpo: Utils.stringAlertWindGustsRed(idioma),
         id: 17,
       );
+    }
 
     // LÓGICA NIEVE
     if (nivelSnowAlert == 1)
@@ -5785,12 +5799,23 @@ class Utils {
         cuerpo: Utils.stringAlertSnowOrange(idioma),
         id: 19,
       );
-    if (nivelSnowAlert == 3)
+    if (nivelSnowAlert == 3) {
+      idsActivos.add(20);
       await NotificationService.mostrarNotificacion(
         titulo: Utils.stringAlertTitleRedSnow(idioma),
         cuerpo: Utils.stringAlertSnowRed(idioma),
         id: 20,
       );
+    }
+
+    // Destruimos los avisos críticos (los que se muestran incluso con notificaciones desactivadas)
+    // si pasados los 15 minutos ya no hay aviso activo para ese ID
+    const List<int> idsAvisosCriticos = [2, 5, 8, 11, 14, 17, 20];
+    for (final id in idsAvisosCriticos) {
+      if (!idsActivos.contains(id)) {
+        await NotificationService.cancelarNotificacion(id);
+      }
+    }
   }
 
   static String getWeatherEmoji(int weatherCode) {

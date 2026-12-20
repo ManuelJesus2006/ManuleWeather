@@ -35,8 +35,21 @@ class WeatherProvider with ChangeNotifier {
       0; //Número del 0 al 1, 0 = luna nueva / 0.5 = luna llena / 1 = fin fase y luna nueva otra vez
   double faseOrbitaLunar =
       0; //Número del 0 al 1, 0 = Perigeo / 0.5 = Apogeo / 1 = Fin orbita y perigeo otra vez
+  DateTime? ultimaActualizacionLocal;
   DateTime fechaProximaLunaNueva = DateTime.now();
   DateTime fechaProximaLunaLlena = DateTime.now();
+
+  // Comprueba si el tramo de 15 minutos actual es distinto al de la última actualización
+  bool necesitaActualizarAlReanudar() {
+    if (ultimaActualizacionLocal == null) return true;
+    final ahora = DateTime.now();
+    final ultima = ultimaActualizacionLocal!;
+    return ahora.year != ultima.year ||
+        ahora.month != ultima.month ||
+        ahora.day != ultima.day ||
+        ahora.hour != ultima.hour ||
+        (ahora.minute ~/ 15) != (ultima.minute ~/ 15);
+  }
 
   cambiarDatos(
     Tiempo tiempo,
@@ -54,6 +67,8 @@ class WeatherProvider with ChangeNotifier {
     this.tiempoDias = tiempoDias;
     latitudActual = latitude;
     longitudActual = longitude;
+    // Guardamos la hora local exacta de esta actualización para compararla al volver de segundo plano
+    ultimaActualizacionLocal = DateTime.now();
     if (isUbicacionUser) {
       //Si el cambio de data es de la ubicación actual, los guardamos para las notificaciones y el widget
       final preferences = await SharedPreferences.getInstance();

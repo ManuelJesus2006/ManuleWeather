@@ -180,6 +180,9 @@ void callbackDispatcher() {
             cuerpo: whatisnew,
             id: 0,
           );
+        } else {
+          // Si la app ya está actualizada, eliminamos la notificación de nueva versión si seguía activa
+          await NotificationService.cancelarNotificacion(0);
         }
       }
 

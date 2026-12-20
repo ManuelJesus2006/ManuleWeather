@@ -16,8 +16,93 @@ import 'package:manule_weather/providers/weather_provider.dart';
 import 'package:manule_weather/utils/Utils.dart';
 import 'package:provider/provider.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+// Usamos WidgetsBindingObserver para detectar cuando la app vuelve de segundo plano
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  // Keys para lanzar el pull-to-refresh programáticamente según la pestaña activa
+  final GlobalKey<RefreshIndicatorState> _refreshKeyInicio =
+      GlobalKey<RefreshIndicatorState>();
+  final GlobalKey<RefreshIndicatorState> _refreshKeyDias =
+      GlobalKey<RefreshIndicatorState>();
+  final GlobalKey<RefreshIndicatorState> _refreshKeyHoras =
+      GlobalKey<RefreshIndicatorState>();
+  final PageController _pageController = PageController();
+  int _lastAnimatedPage = 0;
+  bool _isAutoRefreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Al volver a abrir la app desde segundo plano (widget, icono, recientes...) comprobamos si toca refrescar
+    if (state == AppLifecycleState.resumed) {
+      _comprobarYActualizarAlReanudar();
+    }
+  }
+
+  Future<void> _comprobarYActualizarAlReanudar() async {
+    if (!mounted || _isAutoRefreshing) return;
+    final weatherProvider = Provider.of<WeatherProvider>(
+      context,
+      listen: false,
+    );
+    if (!weatherProvider.necesitaActualizarAlReanudar()) return;
+
+    _isAutoRefreshing = true;
+    final navigationProvider = Provider.of<NavigationProvider>(
+      context,
+      listen: false,
+    );
+    final configProvider = Provider.of<ConfigProvider>(context, listen: false);
+
+    // Esperamos al siguiente frame para asegurar que el RefreshIndicator esté montado
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        if (!mounted) return;
+        switch (navigationProvider.indiceActual) {
+          case 0:
+            await _refreshKeyInicio.currentState?.show();
+            break;
+          case 1:
+            await _refreshKeyDias.currentState?.show();
+            break;
+          case 2:
+            await _refreshKeyHoras.currentState?.show();
+            break;
+          default:
+            // Si está en el chat de IA (sin RefreshIndicator), actualizamos en segundo plano
+            await weatherProvider.actualizarDatos(
+              configProvider.idiomaActual,
+              configProvider.isUbiActive!,
+              configProvider.defaultUbiLatitude,
+              configProvider.defaultUbiLongitude,
+            );
+        }
+      } catch (_) {
+        // Si falla la red en el refresco silencioso de la pestaña de IA, evitamos crasheos
+      } finally {
+        _isAutoRefreshing = false;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
@@ -25,86 +110,209 @@ class HomeScreen extends StatelessWidget {
     final weatherProvider = Provider.of<WeatherProvider>(context);
     final configProvider = Provider.of<ConfigProvider>(context);
 
+    // Sincronizamos el PageController si el índice cambió desde cualquier parte de la app
+    if (_lastAnimatedPage != navigationProvider.indiceActual) {
+      _lastAnimatedPage = navigationProvider.indiceActual;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.animateToPage(
+            _lastAnimatedPage,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
+    }
+
     return Scaffold(
-      body: AnimatedSwitcher(
-        duration: Duration(milliseconds: 300),
-        child: IndexedStack(
-          key: ValueKey(navigationProvider.indiceActual),
-          index: navigationProvider.indiceActual,
-          children: [
-            _buildInicio(context, weatherProvider, screenWidth, configProvider),
-            _buildPantallaPorDias(
-              context,
-              weatherProvider,
-              navigationProvider,
-              screenWidth,
-              configProvider,
-            ),
-            _buildTiempoPorHoras(
-              context,
-              weatherProvider,
-              screenWidth,
-              configProvider,
-              navigationProvider,
-            ),
-            AIScreen(),
-          ],
-        ),
+      // extendBody hace que el fondo de la pantalla siga hasta abajo detrás de la píldora, sin franja plana
+      extendBody: true,
+      // PageView desliza izquierda/derecha según la pestaña destino sin duplicar las GlobalKey
+      body: PageView(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          _buildInicio(context, weatherProvider, screenWidth, configProvider),
+          _buildPantallaPorDias(
+            context,
+            weatherProvider,
+            navigationProvider,
+            screenWidth,
+            configProvider,
+          ),
+          _buildTiempoPorHoras(
+            context,
+            weatherProvider,
+            screenWidth,
+            configProvider,
+            navigationProvider,
+          ),
+          const AIScreen(),
+        ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: navigationProvider.indiceActual,
-        onTap: (index) {
-          navigationProvider.cambiarIndice(index);
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: Utils.stringHome(configProvider.idiomaActual),
+      bottomNavigationBar: _buildFloatingBottomBar(
+        navigationProvider,
+        configProvider,
+      ),
+    );
+  }
+
+  Widget _buildFloatingBottomBar(
+    NavigationProvider navigationProvider,
+    ConfigProvider configProvider,
+  ) {
+    final isDark = configProvider.isDarkTheme;
+    final currentIndex = navigationProvider.indiceActual;
+    final idioma = configProvider.idiomaActual;
+
+    final List<({IconData icon, String label, bool isBeta})> items = [
+      (
+        icon: Icons.home_rounded,
+        label: Utils.stringHome(idioma),
+        isBeta: false,
+      ),
+      (
+        icon: Icons.date_range_rounded,
+        label: Utils.stringDaily(idioma),
+        isBeta: false,
+      ),
+      (
+        icon: Icons.timer_rounded,
+        label: Utils.stringHourly(idioma),
+        isBeta: false,
+      ),
+      (
+        icon: Icons.auto_awesome,
+        label: Utils.stringAIScreenAppBar(idioma),
+        isBeta: true,
+      ),
+    ];
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E242B) : Colors.white,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.06),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.date_range),
-            label: Utils.stringDaily(configProvider.idiomaActual),
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.timer),
-            label: Utils.stringHourly(configProvider.idiomaActual),
-          ),
-          //Botón de navegación
-          BottomNavigationBarItem(
-            icon: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                const Icon(Icons.auto_awesome),
-                Positioned(
-                  top: -4,
-                  right: -24,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade700,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: const Text(
-                      'BETA',
-                      style: TextStyle(
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: 0.5,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tabWidth = constraints.maxWidth / items.length;
+              return Stack(
+                children: [
+                  // Indicador tipo píldora que se desliza hacia el lado de la pestaña seleccionada
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    left: currentIndex * tabWidth + 5,
+                    top: 5,
+                    bottom: 5,
+                    width: tabWidth - 10,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.blue.withValues(alpha: 0.22)
+                            : Colors.blue.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(28),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            label: Utils.stringAIScreenAppBar(configProvider.idiomaActual),
+                  Row(
+                    children: List.generate(items.length, (index) {
+                      final item = items[index];
+                      final isSelected = index == currentIndex;
+                      final activeColor = isDark
+                          ? Colors.blue[300]!
+                          : Colors.blue[700]!;
+                      final inactiveColor = isDark
+                          ? Colors.grey[400]!
+                          : Colors.grey[700]!;
+                      final color = isSelected ? activeColor : inactiveColor;
+
+                      return Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => navigationProvider.cambiarIndice(index),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Icon(item.icon, size: 23, color: color),
+                                    if (item.isBeta)
+                                      Positioned(
+                                        top: -4,
+                                        right: -24,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.shade700,
+                                            borderRadius: BorderRadius.circular(
+                                              5,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'BETA',
+                                            style: TextStyle(
+                                              fontSize: 8,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: color,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
@@ -121,13 +329,17 @@ class HomeScreen extends StatelessWidget {
     final puntosUVA = weatherProvider.tiempoActual!.current.uvIndex != null
         ? Utils.getPuntosRayosUva(weatherProvider)
         : [];
-    bool hayNieve = weatherProvider.tiempoHoras!.weatherCode
-        .take(8)
-        .any((code) => Utils.isNevando(code));
+    final int codigoActual = weatherProvider.tiempoActual!.current.weatherCode;
+    final bool nevandoAhora = Utils.isNevando(codigoActual);
+    final bool lloviendoAhora = Utils.isLloviendo(codigoActual);
 
-    bool hayLluvia = weatherProvider.tiempoHoras!.weatherCode
-        .take(8)
-        .any((code) => Utils.isLloviendo(code));
+    final proximas8Horas = weatherProvider.tiempoHoras!.weatherCode.take(8);
+    final bool hayNieveProximas8h = proximas8Horas.any(
+      (code) => Utils.isNevando(code),
+    );
+    final bool hayLluviaProximas8h = proximas8Horas.any(
+      (code) => Utils.isLloviendo(code),
+    );
 
     Widget _infoCard({required String titulo, required Widget valor}) {
       return Container(
@@ -164,8 +376,11 @@ class HomeScreen extends StatelessWidget {
           fit: BoxFit.cover,
         ),
       ),
+      // bottom: false permite que las tarjetas pasen por detrás de la píldora flotante al hacer scroll
       child: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
+          key: _refreshKeyInicio,
           onRefresh: () async {
             try {
               await weatherProvider.actualizarDatos(
@@ -202,6 +417,10 @@ class HomeScreen extends StatelessWidget {
             }
           },
           child: SingleChildScrollView(
+            // Dejamos espacio al final del scroll para que la última tarjeta no quede tapada por la píldora
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+            ),
             physics: AlwaysScrollableScrollPhysics(),
             child: Column(
               children: [
@@ -328,27 +547,34 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.03),
-                if (hayNieve ||
-                    Utils.isNevando(
-                      weatherProvider.tiempoActual!.current.weatherCode,
-                    ))
+                // Primero priorizamos lo que está pasando ahora mismo; si no, miramos las próximas 8 horas
+                if (nevandoAhora)
                   Utils.devolverPrevisionGraficaNieve(
                     screenWidth,
                     weatherProvider,
                     configProvider.idiomaActual,
                   )
-                else if (hayLluvia ||
-                    Utils.isLloviendo(
-                      weatherProvider.tiempoActual!.current.weatherCode,
-                    ))
+                else if (lloviendoAhora)
                   Utils.devolverPrevisionGraficaLluvia(
                     screenWidth,
                     weatherProvider,
                     configProvider.idiomaActual,
                   )
-                else if (hayLluvia && hayNieve)
+                else if (hayNieveProximas8h && hayLluviaProximas8h)
                   Utils.devolverPrevisionMezclaNieveYLluvia(
                     screenWidth,
+                    configProvider.idiomaActual,
+                  )
+                else if (hayNieveProximas8h)
+                  Utils.devolverPrevisionGraficaNieve(
+                    screenWidth,
+                    weatherProvider,
+                    configProvider.idiomaActual,
+                  )
+                else if (hayLluviaProximas8h)
+                  Utils.devolverPrevisionGraficaLluvia(
+                    screenWidth,
+                    weatherProvider,
                     configProvider.idiomaActual,
                   ),
                 SizedBox(height: screenHeight * 0.03),
@@ -543,7 +769,9 @@ class HomeScreen extends StatelessWidget {
     NavigationProvider navigationProvider,
   ) {
     final screenHeight = MediaQuery.of(context).size.height;
+    // bottom: false permite que la lista horaria se deslice por detrás de la píldora flotante
     return SafeArea(
+      bottom: false,
       child: Column(
         children: [
           Container(
@@ -602,6 +830,7 @@ class HomeScreen extends StatelessWidget {
           ),
           Expanded(
             child: RefreshIndicator(
+              key: _refreshKeyHoras,
               onRefresh: () async {
                 try {
                   await weatherProvider.actualizarDatos(
@@ -638,6 +867,10 @@ class HomeScreen extends StatelessWidget {
                 }
               },
               child: ListView.builder(
+                // Margen inferior dentro de la lista para poder hacer scroll hasta ver la última hora por encima de la píldora
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).padding.bottom + 16,
+                ),
                 itemCount: weatherProvider.tiempoHoras!.time.length,
                 itemBuilder: (context, i) {
                   bool isAbierto = false;
@@ -722,8 +955,11 @@ class HomeScreen extends StatelessWidget {
     double screenWidth,
     ConfigProvider configProvider,
   ) {
+    // bottom: false permite que el contenido diario pase por detrás de la píldora flotante
     return SafeArea(
+      bottom: false,
       child: RefreshIndicator(
+        key: _refreshKeyDias,
         onRefresh: () async {
           try {
             await weatherProvider.actualizarDatos(
@@ -947,6 +1183,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Divider(thickness: 2),
                   _tiempoDiaIndividualCards(),
+                  // Espacio inferior para que las últimas tarjetas diarias se puedan ver por encima de la píldora
+                  SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
                 ],
               ),
             ),

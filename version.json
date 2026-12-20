@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "url": "https://drive.google.com/file/d/1B1Ojsb_gF4Tw8oFm28FiFDGhux1T0b1H/view?usp=sharing",
-  "whatisnew": "ARREGLO DE ERRORES DE V1.2.0: CAMBIO DE DÍAS Y HORAS FUTURAS (15 días). Mejora de diseño en el seleccionador de día en la pantalla por dias y BETA de SunnyIA conversacional (sujeto a errores)"
+  "whatisnew": "Se ha añadido el silencio nocturno (23:30-08:00) en la notificaciones, limpieza automática de avisos críticos tras 15 min, actualización automática al reanudar la app desde segundo plano, corrección de la lógica de las barras de lluvia, nieve y mezcla, y nuevo menú inferior flotante con animación de deslizamiento"
 }
